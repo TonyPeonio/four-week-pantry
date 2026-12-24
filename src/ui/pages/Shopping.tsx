@@ -122,6 +122,7 @@ export function ShoppingPage() {
       {projection.limitedByStorage.length > 0 && <Notice tone="info">Your storage is full on some days, so these are bought in smaller amounts: {projection.limitedByStorage.map((id) => catalog.ingredients.get(id)?.name.toLowerCase()).join('; ')}. You can change your storage space in <a href="#/settings?tab=storage">Settings</a>.</Notice>}
       {projection.limitedByWeeklyCap.length > 0 && <Notice tone="info">Flexible weeks are off, so bulk buys are held back to keep each week near your usual amount. This can cost more over four weeks. You can turn it on in <a href="#/settings">Settings</a>.</Notice>}
 
+      {week.items.length > 0 && <p className="print-only"><strong>Shopping for {weekRange(week.weekStart)}</strong>, about {money(week.totalCents)}</p>}
       {GROUPS.map((g) => {
         const items = week.items.filter((i) => i.group === g.id);
         if (!items.length) return null;
@@ -145,6 +146,9 @@ function Row({ item, week, ticked }: { item: ShoppingItem; week: WeekProjection;
   const amount = (g: number) => shelfAmount(ingredient, g, data.settings.units);
   const keeps = daysBetween(today, item.expires);
   const left = item.grams - item.neededNow - item.neededLater;
+  // Skip amounts too small to matter, such as "0.1 oz in later weeks" from a bunch of bananas.
+  const uses = [[item.neededNow, 'this week'], [item.neededLater, 'in later weeks']] as const;
+  const shown = uses.filter(([g]) => g > item.grams * 0.01).map(([g, when]) => `${amount(g)} ${when}`).join(' and ') || 'A little this week';
   const lastDay = addDays(projection.weeks.at(-1)!.weekStart, 6);
   return (
     <li className={ticked ? 'ticked' : ''}>
@@ -157,7 +161,7 @@ function Row({ item, week, ticked }: { item: ShoppingItem; week: WeekProjection;
       </label>
       <PriceTag cents={item.cents} note={item.count > 1 ? `${money(pack.cents)} each` : undefined} />
       <p className="note">
-        {item.neededLater > 1 ? `${amount(item.neededNow)} this week and ${amount(item.neededLater)} in later weeks.` : `${amount(item.neededNow)} this week.`}
+        {shown}.
         {left > item.grams * 0.08 && (item.expires > lastDay ? ` ${amount(left)} left for after this plan.` : ` Likely left over: ${amount(left)}.`)}
         {' '}Good until {shortDate(item.expires)}{keeps > 340 ? ` ${item.expires.slice(0, 4)}` : ''}{ingredient.home === 'freezer' ? ', frozen' : ''}.
         {pack.override ? ' Your price.' : ''}

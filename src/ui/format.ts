@@ -60,6 +60,8 @@ const plural = (n: number, i: Ingredient) => (n === 1 ? i.piece!.one : i.piece!.
 export function shelfAmount(i: Ingredient, grams: number, units: Units): string {
   if (counted(i)) {
     const n = grams / i.piece!.grams;
+    // Less than a quarter of a can or an egg reads better as a weight than as "0 cans".
+    if (n < 0.2) return weight(grams, units);
     const shown = n >= 10 ? Math.round(n) : Math.round(n * 4) / 4;
     return `${neat(shown, 2)} ${plural(shown, i)}`;
   }

@@ -20,11 +20,16 @@ test('buying from the list turns estimates into spending and stocks the pantry o
   const rows = page.locator('.shelf li');
   const count = await rows.count();
   assert.ok(count > 10);
+  for (const text of await rows.locator('.note').allTextContents()) assert.doesNotMatch(text, /(^|and )0 /, 'no amount is rounded away to nothing');
   assert.equal(add(await tags(rows)), add(await tags(page.locator('.trip'))), 'items add up to the store totals');
 
   // Tick two Walmart items and record only those, correcting the prices.
   const walmart = page.locator('.list.fillin li, .list.fresh li');
   const names = [await walmart.nth(0).locator('strong').textContent(), await walmart.nth(1).locator('strong').textContent()];
+  assert.equal(await page.locator('.print-only').isVisible(), false);
+  await page.emulateMedia({ media: 'print' });
+  assert.ok(await page.locator('.print-only').isVisible(), 'a printed list says which week it is for');
+  await page.emulateMedia({ media: 'screen' });
   await walmart.nth(0).getByRole('checkbox').check();
   await walmart.nth(1).getByRole('checkbox').check();
   assert.equal(await page.locator('.ticked').count(), 2);

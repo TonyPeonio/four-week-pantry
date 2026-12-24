@@ -549,11 +549,17 @@ dialog::backdrop { background: rgb(8 24 21 / 0.55); }
   .tape-bar span, .column, .bar-track i, .split-bar span, .swatch, .meter span { forced-color-adjust: none; }
   .tag { border: 1px solid; }
 }
+.print-only { display: none; }
 @media print {
-  html { font-size: 12px; }
+  html { font-size: 11px; }
+  .print-only { display: block; margin: 0 0 1rem; font-size: 1.3rem; }
+  .shelf { display: block; columns: 2; column-gap: 2.25rem; }
+  /* An inline box is never split between columns or pages. */
+  .shelf li { display: inline-grid; width: 100%; padding: 0.55rem 0; }
+  .panel-head { break-after: avoid; }
   .rail, .undo-slot, .page-head, .weeks, .notice, .panel:not(.list), .button, .shelf .link { display: none !important; }
   .shell, .page { display: block; padding: 0; max-width: none; }
-  .panel.list { border: 0; box-shadow: none; padding: 0 0 1rem; break-inside: avoid-page; }
+  .panel.list { border: 0; box-shadow: none; padding: 0 0 1rem; }
   .tag { background: none !important; }
   body { background: #fff; color: #000; }
 }
